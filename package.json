@@ -62,14 +62,14 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ThanhNg224/ReactNativeSdkBase.git"
+    "url": "git+https://github.com/ThanhNg224/react-native-sdk-starter.git"
   },
   "bugs": {
-    "url": "https://github.com/ThanhNg224/ReactNativeSdkBase/issues"
+    "url": "https://github.com/ThanhNg224/react-native-sdk-starter/issues"
   },
   "author": "ThanhNg224 (https://github.com/ThanhNg224)",
   "license": "MIT",
-  "homepage": "https://github.com/ThanhNg224/ReactNativeSdkBase#readme",
+  "homepage": "https://github.com/ThanhNg224/react-native-sdk-starter#readme",
   "engines": {
     "node": ">=22.13"
   },

@@ -1,6 +1,6 @@
-# React Native SDK Base
+# React Native SDK Starter
 
-[![CI](https://github.com/ThanhNg224/ReactNativeSdkBase/actions/workflows/ci.yml/badge.svg)](https://github.com/ThanhNg224/ReactNativeSdkBase/actions/workflows/ci.yml)
+[![CI](https://github.com/ThanhNg224/react-native-sdk-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/ThanhNg224/react-native-sdk-starter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A template for building a React Native SDK in TypeScript with an Expo native

@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.platforms      = {
     :ios => '16.4'
   }
-  s.source         = { git: 'https://github.com/ThanhNg224/ReactNativeSdkBase.git', tag: "v#{s.version}" }
+  s.source         = { git: 'https://github.com/ThanhNg224/react-native-sdk-starter.git', tag: "v#{s.version}" }
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'

@@ -17,8 +17,8 @@ const template = {
   name: 'react-native-sdk-base',
   nativeName: 'ReactNativeSdkBase',
   androidPackage: 'expo.modules.reactnativesdkbase',
-  repo: 'ThanhNg224/ReactNativeSdkBase',
-  title: 'React Native SDK Base',
+  repo: 'ThanhNg224/react-native-sdk-starter',
+  title: 'React Native SDK Starter',
 };
 const historyPrefix = 'docs/specs/';
 const historyLink = 'docs/specs/2026-10-05-react-native-sdk-base-design.md';
