@@ -122,8 +122,14 @@ function main() {
       const runtime = readJson(path.join(consumer, 'node_modules/react-native/package.json'));
       run(
         'npm',
-        ['install', '--save-dev', '--save-exact', '--no-audit', '--no-fund',
-          `@react-native/jest-preset@${runtime.version}`],
+        [
+          'install',
+          '--save-dev',
+          '--save-exact',
+          '--no-audit',
+          '--no-fund',
+          `@react-native/jest-preset@${runtime.version}`,
+        ],
         consumer
       );
     }
