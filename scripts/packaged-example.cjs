@@ -117,6 +117,15 @@ function main() {
     if (args.expo === 'latest') {
       run('npx', ['expo', 'install', 'expo@latest'], consumer);
       run('npx', ['expo', 'install', '--fix'], consumer);
+      // Expo aligns react-native and jest-expo, but not the separately versioned
+      // React Native Jest preset. Use the same version as the installed runtime.
+      const runtime = readJson(path.join(consumer, 'node_modules/react-native/package.json'));
+      run(
+        'npm',
+        ['install', '--save-dev', '--save-exact', '--no-audit', '--no-fund',
+          `@react-native/jest-preset@${runtime.version}`],
+        consumer
+      );
     }
 
     const resolveFrom = (specifier) =>
