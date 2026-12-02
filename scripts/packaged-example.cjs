@@ -114,6 +114,7 @@ function main() {
     fs.rmSync(source, { recursive: true, force: true });
 
     run('npm', ['install', '--no-audit', '--no-fund'], consumer);
+    const templateArgs = [];
     if (args.expo === 'latest') {
       run('npx', ['expo', 'install', 'expo@latest'], consumer);
       run('npx', ['expo', 'install', '--fix'], consumer);
@@ -132,6 +133,24 @@ function main() {
         ],
         consumer
       );
+      // Prebuild can select a bundled template with an older native toolchain.
+      // Explicitly use Expo's published bare template for the installed SDK.
+      const expo = readJson(path.join(consumer, 'node_modules/expo/package.json'));
+      const sdkMajor = expo.version.split('.')[0];
+      const [template] = JSON.parse(
+        execFileSync(
+          'npm',
+          [
+            'pack',
+            `expo-template-bare-minimum@sdk-${sdkMajor}`,
+            '--json',
+            '--pack-destination',
+            work,
+          ],
+          { cwd: consumer, encoding: 'utf8' }
+        )
+      );
+      templateArgs.push('--template', path.join(work, template.filename));
     }
 
     const resolveFrom = (specifier) =>
@@ -162,7 +181,7 @@ function main() {
     if (args.platform === 'android') {
       run(
         'npx',
-        ['expo', 'prebuild', '--clean', '--platform', 'android', '--no-install'],
+        ['expo', 'prebuild', '--clean', '--platform', 'android', '--no-install', ...templateArgs],
         consumer
       );
       run(
@@ -174,7 +193,7 @@ function main() {
         `\nBuilt ${path.join(consumer, 'android/app/build/outputs/apk/release/app-release.apk')}`
       );
     } else {
-      run('npx', ['expo', 'prebuild', '--clean', '--platform', 'ios'], consumer, {
+      run('npx', ['expo', 'prebuild', '--clean', '--platform', 'ios', ...templateArgs], consumer, {
         LANG: 'en_US.UTF-8',
       });
       const iosDir = path.join(consumer, 'ios');
