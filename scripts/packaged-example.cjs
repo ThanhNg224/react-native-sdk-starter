@@ -86,6 +86,27 @@ function stageConsumer(consumer, tarball) {
   }
 }
 
+// Expo SDK 58 can generate an older wrapper even though its AGP needs Gradle
+// 9.4.1. Correct only the known stale distribution in the staged consumer.
+// Checksum: https://gradle.org/release-checksums/
+function alignExpo58AndroidWrapper(consumer) {
+  const expo = readJson(path.join(consumer, 'node_modules/expo/package.json'));
+  if (expo.version.split('.')[0] !== '58') return;
+
+  const wrapper = path.join(consumer, 'android/gradle/wrapper/gradle-wrapper.properties');
+  const lines = fs.readFileSync(wrapper, 'utf8').trimEnd().split(/\r?\n/);
+  const source = 'distributionUrl=https\\://services.gradle.org/distributions/gradle-';
+  const index = lines.indexOf(`${source}8.14.6-bin.zip`);
+  if (index === -1) return;
+
+  lines[index] = `${source}9.4.1-bin.zip`;
+  const hash = '2ab2958f2a1e51120c326cad6f385153bb11ee93b3c216c5fccebfdfbb7ec6cb';
+  const next = lines.filter((line) => !line.startsWith('distributionSha256Sum='));
+  next.push(`distributionSha256Sum=${hash}`, '');
+  fs.writeFileSync(wrapper, next.join('\n'));
+  console.log('Aligned the generated Expo SDK 58 wrapper to Gradle 9.4.1.');
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'rnsdk-packaged-'));
@@ -114,7 +135,6 @@ function main() {
     fs.rmSync(source, { recursive: true, force: true });
 
     run('npm', ['install', '--no-audit', '--no-fund'], consumer);
-    const templateArgs = [];
     if (args.expo === 'latest') {
       run('npx', ['expo', 'install', 'expo@latest'], consumer);
       run('npx', ['expo', 'install', '--fix'], consumer);
@@ -133,24 +153,6 @@ function main() {
         ],
         consumer
       );
-      // Prebuild can select a bundled template with an older native toolchain.
-      // Explicitly use Expo's published bare template for the installed SDK.
-      const expo = readJson(path.join(consumer, 'node_modules/expo/package.json'));
-      const sdkMajor = expo.version.split('.')[0];
-      const [template] = JSON.parse(
-        execFileSync(
-          'npm',
-          [
-            'pack',
-            `expo-template-bare-minimum@sdk-${sdkMajor}`,
-            '--json',
-            '--pack-destination',
-            work,
-          ],
-          { cwd: consumer, encoding: 'utf8' }
-        )
-      );
-      templateArgs.push('--template', path.join(work, template.filename));
     }
 
     const resolveFrom = (specifier) =>
@@ -181,9 +183,10 @@ function main() {
     if (args.platform === 'android') {
       run(
         'npx',
-        ['expo', 'prebuild', '--clean', '--platform', 'android', '--no-install', ...templateArgs],
+        ['expo', 'prebuild', '--clean', '--platform', 'android', '--no-install'],
         consumer
       );
+      if (args.expo === 'latest') alignExpo58AndroidWrapper(consumer);
       run(
         './gradlew',
         ['assembleRelease', `-PreactNativeArchitectures=${args.abi}`],
@@ -193,7 +196,7 @@ function main() {
         `\nBuilt ${path.join(consumer, 'android/app/build/outputs/apk/release/app-release.apk')}`
       );
     } else {
-      run('npx', ['expo', 'prebuild', '--clean', '--platform', 'ios', ...templateArgs], consumer, {
+      run('npx', ['expo', 'prebuild', '--clean', '--platform', 'ios'], consumer, {
         LANG: 'en_US.UTF-8',
       });
       const iosDir = path.join(consumer, 'ios');
