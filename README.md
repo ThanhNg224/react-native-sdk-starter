@@ -82,10 +82,10 @@ From the host app, run `npx expo install /absolute/path/to/the-generated.tgz`
 using the tarball path printed by `npm pack`. If you publish your derived SDK,
 install it by its published package name instead.
 
-The package contains native code. Rebuild your native project afterwards
-(`npx expo prebuild` or `npx expo run:android|ios`). Expo Go does not include
-it: the HTTP capability still works there, and native operations reject with
-`native_unavailable`.
+The package contains native code. Rebuild and install the host app with
+`npx expo run:android` or `npx expo run:ios` (or use your normal native build).
+`npx expo prebuild` generates native project files but does not compile or install the app.
+Expo Go can use the HTTP capability, but native operations reject with `native_unavailable`.
 
 ## Usage
 
