@@ -12,6 +12,18 @@ The decisions behind it are in the
 for changing it are in [ARCHITECTURE](docs/ARCHITECTURE.md) and
 [STANDARD](docs/STANDARD.md).
 
+## Quick Start
+
+Use Node 22.13 or newer. From the root of a fresh clone, install dependencies and verify the SDK and its example:
+
+```bash
+npm ci
+npm --prefix example ci
+npm run verify
+```
+
+To start a new SDK, follow [Using this template](#using-this-template).
+
 <!-- template:start -->
 
 ## Using this template
@@ -59,9 +71,16 @@ changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
+To test this checkout in a separate Expo app, build and pack the SDK first:
+
 ```bash
-npx expo install react-native-sdk-base
+npm run build
+npm pack
 ```
+
+From the host app, run `npx expo install /absolute/path/to/the-generated.tgz`
+using the tarball path printed by `npm pack`. If you publish your derived SDK,
+install it by its published package name instead.
 
 The package contains native code. Rebuild your native project afterwards
 (`npx expo prebuild` or `npx expo run:android|ios`). Expo Go does not include
@@ -173,6 +192,13 @@ npm ci && npm --prefix example ci
   packed tarball of committed `HEAD` (requires `ANDROID_HOME`).
 - `npm --prefix example run android -- --device` — runs the example host on a
   connected device.
+
+## What CI checks
+
+On PRs and pushes to `main`, [GitHub Actions](.github/workflows/ci.yml) runs package checks on
+Node 22.13 and Node LTS. It also builds separate Android and iOS example apps using a packed SDK
+on the minimum and latest Expo profiles in the CI matrix. This checks package integration and
+native compilation, not a signed release or physical-device behavior.
 
 ## License
 
