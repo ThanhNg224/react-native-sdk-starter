@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -14,12 +17,15 @@ jobs:
   package:
     name: Package gates (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         node: ['22.13.0', 'lts/*']
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -35,6 +41,7 @@ jobs:
   packaged-android:
     name: Packaged Android example (Expo ${{ matrix.expo }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     needs: package
     strategy:
       fail-fast: false
@@ -42,6 +49,8 @@ jobs:
         expo: [floor, latest]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '22.13.0'
@@ -59,6 +68,7 @@ jobs:
   packaged-ios:
     name: Packaged iOS example (Expo ${{ matrix.expo }})
     runs-on: macos-latest
+    timeout-minutes: 50
     needs: package
     strategy:
       fail-fast: false
@@ -66,6 +76,8 @@ jobs:
         expo: [floor, latest]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '22.13.0'
