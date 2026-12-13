@@ -77,9 +77,9 @@
     "@arethetypeswrong/cli": "^0.18.5",
     "@babel/core": "^7.29.17",
     "@eslint/js": "^10.0.1",
-    "@microsoft/api-extractor": "^7.60.2",
+    "@microsoft/api-extractor": "^7.61.0",
     "@types/jest": "^29.2.1",
-    "@types/node": "^22.20.7",
+    "@types/node": "^22.20.8",
     "@types/react": "~19.2.2",
     "babel-preset-expo": "~57.0.13",
     "eslint": "^10.16.0",
@@ -91,7 +91,7 @@
     "react-native": "0.86.3",
     "typedoc": "^0.28.20",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.75.0"
   },
   "peerDependencies": {
     "expo": ">=57.0.0",
