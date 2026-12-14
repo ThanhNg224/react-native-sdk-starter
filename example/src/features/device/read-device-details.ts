@@ -9,9 +9,12 @@ export interface DeviceDetails {
   readonly appVersionLabel: string;
 }
 
-export async function readDeviceDetails(client: SdkClient): Promise<DeviceDetails> {
+export async function readDeviceDetails(
+  client: SdkClient,
+  signal?: AbortSignal
+): Promise<DeviceDetails> {
   try {
-    const info = await client.device.getInfo();
+    const info = await client.device.getInfo(signal === undefined ? undefined : { signal });
     return {
       platformLabel: info.platform === 'ios' ? 'iOS' : 'Android',
       osVersion: info.osVersion,

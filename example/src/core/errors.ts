@@ -33,7 +33,7 @@ const copy: Record<SdkErrorCode, string> = {
   [SdkErrorCodes.server]: 'The service is having problems. Please try again later.',
   [SdkErrorCodes.invalidResponse]: 'The service returned something unexpected.',
   [SdkErrorCodes.nativeUnavailable]:
-    'The native module is not available in this build. Use a development build instead of Expo Go.',
+    'The native module is not available in this build. Run npm run android or npm run ios in the example directory to install a development build instead of Expo Go.',
   [SdkErrorCodes.native]: 'The device could not provide this information.',
 };
 

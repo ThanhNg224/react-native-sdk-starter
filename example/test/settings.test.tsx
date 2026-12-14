@@ -8,7 +8,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 describe('SettingsScreen', () => {
   it('rejects an invalid base URL with host copy and keeps the client', async () => {
     await renderWithProviders(<SettingsScreen />);
-    await fireEvent.changeText(screen.getByLabelText('API base URL'), 'not a url');
+    await fireEvent.changeText(screen.getByLabelText('API base URL (demo only)'), 'not a url');
     await fireEvent.press(screen.getByText('Apply'));
     expect(
       await screen.findByText('Enter an absolute http(s) URL without a query or fragment.')
@@ -17,13 +17,17 @@ describe('SettingsScreen', () => {
 
   it('applies a valid base URL', async () => {
     await renderWithProviders(<SettingsScreen />);
-    await fireEvent.changeText(screen.getByLabelText('API base URL'), 'https://other.example.test');
+    await fireEvent.changeText(
+      screen.getByLabelText('API base URL (demo only)'),
+      'https://other.example.test'
+    );
     await fireEvent.press(screen.getByText('Apply'));
     expect(screen.queryByText(/Enter an absolute/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+    expect(screen.getByText('Demo settings applied.')).toBeTruthy();
   });
 
-  it('makes Health fail when the simulated error is switched on', async () => {
+  it('recovers from a simulated service error without connecting to a backend', async () => {
     await renderWithProviders(
       <>
         <SettingsScreen />
@@ -37,5 +41,8 @@ describe('SettingsScreen', () => {
     expect(
       await screen.findByText('The service is having problems. Please try again later.')
     ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Turn off simulated error' }));
+    expect(await screen.findByText('Healthy')).toBeTruthy();
+    expect(await screen.findByText('Offline demo')).toBeTruthy();
   });
 });

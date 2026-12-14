@@ -4,6 +4,7 @@ import { sdkVersion } from 'react-native-sdk-base';
 import { useSdkSettings } from '../../app-providers/SdkClientProvider';
 import { appConfig } from '../../core/config';
 import {
+  Body,
   Button,
   Card,
   ListRow,
@@ -20,28 +21,40 @@ export function SettingsScreen() {
   const { settings, apply } = useSdkSettings();
   const [baseUrl, setBaseUrl] = useState(settings.baseUrl);
   const [error, setError] = useState<string>();
+  const [applied, setApplied] = useState(false);
+  const validDraft = baseUrl.trim();
 
   return (
     <Screen
       footer={
         <Button
           title="Apply"
-          disabled={baseUrl === settings.baseUrl}
-          onPress={() => setError(apply({ ...settings, baseUrl }))}
+          disabled={validDraft === settings.baseUrl}
+          onPress={() => {
+            const failure = apply({ ...settings, baseUrl: validDraft });
+            setError(failure);
+            setApplied(failure === undefined);
+            if (failure === undefined) setBaseUrl(validDraft);
+          }}
         />
       }>
       <Title>Settings</Title>
       <SectionHeader>Connection</SectionHeader>
       <Card>
         <TextField
-          label="API base URL"
+          label="API base URL (demo only)"
           value={baseUrl}
           onChangeText={(value) => {
             setBaseUrl(value);
             setError(undefined);
+            setApplied(false);
           }}
           error={error}
         />
+        <Body tone="muted">
+          Changing this URL does not connect to a backend in the offline demo.
+        </Body>
+        {applied ? <Body>Demo settings applied.</Body> : null}
         <SwitchRow
           label="Simulate service error (HTTP 503)"
           value={settings.simulateFailure}

@@ -9,6 +9,7 @@ export function useHealthCheck() {
   // The key follows the settings so a replaced client refetches instead of reusing old data.
   return useQuery<HealthStatus, AppFailureError>({
     queryKey: ['health', settings.baseUrl, settings.simulateFailure],
-    queryFn: () => checkHealth(client),
+    networkMode: 'always',
+    queryFn: ({ signal }) => checkHealth(client, signal),
   });
 }

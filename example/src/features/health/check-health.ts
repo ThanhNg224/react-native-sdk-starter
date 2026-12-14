@@ -7,9 +7,9 @@ export interface HealthStatus {
   readonly checkedAt: Date;
 }
 
-export async function checkHealth(client: SdkClient): Promise<HealthStatus> {
+export async function checkHealth(client: SdkClient, signal?: AbortSignal): Promise<HealthStatus> {
   try {
-    const health = await client.health.check();
+    const health = await client.health.check(signal === undefined ? undefined : { signal });
     return {
       isHealthy: health.isHealthy,
       statusText: health.status,
