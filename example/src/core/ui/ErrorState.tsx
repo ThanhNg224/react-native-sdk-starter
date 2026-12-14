@@ -15,7 +15,9 @@ export function ErrorState({
     <View
       accessibilityLiveRegion="polite"
       style={[styles.box, { backgroundColor: theme.dangerContainer }]}>
-      <Text style={[styles.message, { color: theme.onDangerContainer }]}>{message}</Text>
+      <Text accessibilityRole="alert" style={[styles.message, { color: theme.onDangerContainer }]}>
+        {message}
+      </Text>
       {requestId !== undefined ? <ListRow label="Request ID" value={requestId} /> : null}
     </View>
   );

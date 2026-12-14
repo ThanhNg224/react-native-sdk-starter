@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     overflow: 'hidden',
     borderRadius: radius.full,
-    paddingHorizontal: spacing.xs + 4,
-    paddingVertical: 4,
+    paddingHorizontal: spacing.xs + spacing.xxs,
+    paddingVertical: spacing.xxs,
   },
 });

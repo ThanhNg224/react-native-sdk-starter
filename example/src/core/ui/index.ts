@@ -1,3 +1,4 @@
+export { AsyncContent } from './AsyncContent';
 export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
 export { EmptyState } from './EmptyState';

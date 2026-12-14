@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { radius, spacing, typography, useTheme } from '../theme';
+import { controlHeight, radius, spacing, typography, useTheme } from '../theme';
 
 export type ButtonVariant = 'primary' | 'tonal' | 'danger';
 
@@ -23,6 +23,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{ disabled: blocked, busy: loading === true }}
       disabled={blocked}
       onPress={onPress}
@@ -38,7 +39,7 @@ export function Button({ title, onPress, variant = 'primary', disabled, loading 
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 56,
+    minHeight: controlHeight,
     borderRadius: radius.lg,
     flexDirection: 'row',
     alignItems: 'center',
@@ -46,5 +47,5 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: spacing.md,
   },
-  text: typography.title,
+  text: { ...typography.title, flexShrink: 1, textAlign: 'center' },
 });

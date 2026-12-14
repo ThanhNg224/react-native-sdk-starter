@@ -26,6 +26,7 @@ export function SettingsScreen() {
 
   return (
     <Screen
+      keyboardAware
       footer={
         <Button
           title="Apply"
@@ -54,7 +55,7 @@ export function SettingsScreen() {
         <Body tone="muted">
           Changing this URL does not connect to a backend in the offline demo.
         </Body>
-        {applied ? <Body>Demo settings applied.</Body> : null}
+        {applied ? <Body announce>Demo settings applied.</Body> : null}
         <SwitchRow
           label="Simulate service error (HTTP 503)"
           value={settings.simulateFailure}

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Switch, Text } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { minTouchTarget, spacing, typography, useTheme } from '../theme';
 
 interface Props {
@@ -16,15 +16,19 @@ export function SwitchRow({ label, value, onValueChange }: Props) {
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
       onPress={() => onValueChange(!value)}
-      style={styles.row}>
+      style={({ pressed }) => [styles.row, pressed && { backgroundColor: theme.surfaceTonal }]}>
       <Text style={[styles.label, { color: theme.text }]}>{label}</Text>
-      <Switch
-        accessible={false}
-        value={value}
-        onValueChange={onValueChange}
-        trackColor={{ false: theme.outline, true: theme.primary }}
-        thumbColor={theme.surface}
-      />
+      <View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden>
+        <Switch
+          accessible={false}
+          value={value}
+          trackColor={{ false: theme.outline, true: theme.primary }}
+          thumbColor={theme.surface}
+        />
+      </View>
     </Pressable>
   );
 }

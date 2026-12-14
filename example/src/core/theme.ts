@@ -2,12 +2,14 @@ import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 
 /** 8-point spacing scale. */
-export const spacing = { xs: 8, sm: 16, md: 24, lg: 32 } as const;
+export const spacing = { xxs: 4, xs: 8, sm: 16, md: 24, lg: 32 } as const;
 
 export const radius = { md: 12, lg: 16, full: 999 } as const;
 
 /** Minimum touch target for any interactive element. */
 export const minTouchTarget = 48;
+export const controlHeight = 56;
+export const layout = { wideBreakpoint: 600, contentMaxWidth: 680 } as const;
 
 export const typography = {
   headline: { fontSize: 24, lineHeight: 32, fontWeight: '600' },
@@ -63,8 +65,16 @@ export type ThemeScheme = 'light' | 'dark';
 /** Overrides the system colour scheme for a subtree; `null` follows the system. */
 export const ThemeSchemeContext = createContext<ThemeScheme | null>(null);
 
-export function useTheme(): Theme {
+export function useThemeScheme(): ThemeScheme {
   const override = useContext(ThemeSchemeContext);
   const system = useColorScheme();
-  return (override ?? system) === 'dark' ? dark : light;
+  return (override ?? system) === 'dark' ? 'dark' : 'light';
+}
+
+export function resolveTheme(scheme: ThemeScheme): Theme {
+  return scheme === 'dark' ? dark : light;
+}
+
+export function useTheme(): Theme {
+  return resolveTheme(useThemeScheme());
 }

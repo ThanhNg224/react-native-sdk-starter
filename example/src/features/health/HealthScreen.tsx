@@ -1,10 +1,9 @@
 import {
+  AsyncContent,
   Body,
   Button,
   Card,
-  ErrorState,
   ListRow,
-  LoadingState,
   Screen,
   SectionHeader,
   StatusBadge,
@@ -39,24 +38,23 @@ export function HealthScreen() {
         <Body tone="muted">Uses simulated responses. No request is sent to the API URL.</Body>
       </Card>
       <Card>
-        {query.isPending ? <LoadingState label="Checking..." /> : null}
-        {query.isRefetching ? <LoadingState label="Checking again..." /> : null}
-        {query.isError ? (
-          <ErrorState message={query.error.message} requestId={query.error.requestId} />
-        ) : null}
-        {query.data !== undefined ? (
-          <>
-            {query.isError || query.isRefetching ? (
-              <SectionHeader>Previous result</SectionHeader>
-            ) : null}
-            <StatusBadge
-              label={query.data.isHealthy ? 'Healthy' : 'Unhealthy'}
-              tone={query.data.isHealthy ? 'success' : 'danger'}
-            />
-            <ListRow label="Reported" value={query.data.statusText} />
-            <ListRow label="Checked at" value={query.data.checkedAt.toLocaleTimeString()} />
-          </>
-        ) : null}
+        <AsyncContent
+          pending={query.isPending}
+          refreshing={query.isRefetching}
+          failure={query.error ?? undefined}
+          loadingLabel="Checking..."
+          refreshingLabel="Checking again...">
+          {query.data !== undefined ? (
+            <>
+              <StatusBadge
+                label={query.data.isHealthy ? 'Healthy' : 'Unhealthy'}
+                tone={query.data.isHealthy ? 'success' : 'danger'}
+              />
+              <ListRow label="Reported" value={query.data.statusText} />
+              <ListRow label="Checked at" value={query.data.checkedAt.toLocaleTimeString()} />
+            </>
+          ) : null}
+        </AsyncContent>
       </Card>
     </Screen>
   );
