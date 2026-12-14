@@ -80,10 +80,44 @@
 - Add a component only when a screen needs it or it shows an SDK state; show
   every component in every state in the gallery (`example/src/features/gallery`,
   route `/gallery`, deep link
-  `reactnativesdkbaseexample://gallery?scheme=dark`). The gallery is always
+  `reactnativesdkbaseexample://gallery?scheme=dark` or `?scheme=light`). The gallery is always
   available; there is no dev-only flag.
 - Failures render through `ErrorState` with host copy from
   `example/src/core/errors.ts` and the request ID when the SDK supplied one.
+- When a check fails with data from a prior run, label it as a previous result.
+  Match the action to the failure: retry only recoverable errors, explain how to
+  install a development build if the native module is missing, and offer to
+  disable the simulated failure rather than repeatedly retrying it.
+- Keep app chrome and content on the same theme, preserve large text, and use
+  a scrollable, width-limited page with a reachable action under the keyboard.
+  The Health demo must always say it is offline; never present fixture success
+  as a successful connection to a real service.
+
+### Example UI verification
+
+The example suite runs in `npm run verify` and in packaged Android/iOS CI. It
+checks disconnected demo behavior, recovery after failed refresh/503, previous
+results, live status semantics, token contrast in both themes, and the layout
+contract under mocked compact and wide dimensions. A JavaScript test renderer
+does not prove that native pixels, text wrapping or screen-reader announcements
+are correct.
+
+Before releasing a UI change, install the same revision as a development build
+on Android and iOS and record the revision, OS, viewport, font scale and theme:
+
+1. On a compact phone (~320dp) with text at 200%, open Gallery in light and dark
+   via the links above. Verify the header, status bar, body, wrapped labels,
+   contrast and scrolling. Repeat at tablet width.
+2. On Settings, enter an invalid API URL with the keyboard open, reach **Apply**,
+   hear/read the validation, correct it, and confirm the offline success message.
+3. Go to Health, trigger simulated HTTP 503 from Settings, confirm the support
+   ID is selectable, turn the simulation off and confirm recovery without a backend.
+   Confirm Device succeeds in a development build and explains the missing module
+   without a retry loop if run in Expo Go.
+4. With TalkBack or VoiceOver, check focus order and that the toggle is exposed
+   once, fields have labels, the loading button cannot be activated twice, and
+   validation and result changes are discoverable. Capture light/dark screenshots
+   for visual review; do not treat a packaged build as device acceptance.
 
 ## Tests
 

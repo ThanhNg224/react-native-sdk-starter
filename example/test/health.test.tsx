@@ -1,4 +1,5 @@
-import { screen } from '@testing-library/react-native';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { onlineManager } from '@tanstack/react-query';
 import { FakeSdkHttpTransport } from 'react-native-sdk-base/testing';
 import * as checkHealthModule from '../src/features/health/check-health';
 import { checkHealth } from '../src/features/health/check-health';
@@ -49,6 +50,32 @@ describe('HealthScreen', () => {
   it('shows success', async () => {
     await renderWithProviders(<HealthScreen />);
     expect(await screen.findByText('Healthy')).toBeTruthy();
+  });
+
+  it('works offline and retains a labelled prior result when retryable refresh fails', async () => {
+    onlineManager.setOnline(false);
+    try {
+      const check = jest.spyOn(checkHealthModule, 'checkHealth');
+      await renderWithProviders(<HealthScreen />);
+      expect(await screen.findByText('Healthy')).toBeTruthy();
+      check.mockRejectedValueOnce(
+        new AppFailureError({
+          code: 'transport',
+          message: 'Offline service error',
+          requestId: 'req-test',
+          isRetryable: true,
+        })
+      );
+      await fireEvent.press(screen.getByRole('button', { name: 'Check again' }));
+      expect(await screen.findByText('Offline service error')).toBeTruthy();
+      expect(screen.getByText('Previous result')).toBeTruthy();
+      expect(screen.getByText('Healthy')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+      expect(await screen.findByRole('button', { name: 'Check again' })).toBeEnabled();
+      expect(screen.queryByText('Previous result')).toBeNull();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 
   it('shows error copy and request id', async () => {
