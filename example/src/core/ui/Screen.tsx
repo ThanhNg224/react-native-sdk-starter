@@ -32,6 +32,7 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic">
         <View
+          testID="sdk-example-content"
           style={[
             styles.screen,
             { paddingHorizontal: width >= layout.wideBreakpoint ? spacing.md : spacing.sm },
