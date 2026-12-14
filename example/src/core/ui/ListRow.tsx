@@ -14,7 +14,7 @@ export function ListRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  row: { gap: 4 },
+  row: { gap: spacing.xxs },
   label: typography.label,
   // Android's "bold text" setting draws glyphs wider than React Native measured them,
   // which clips the last character of a full line; the inset leaves room for that.

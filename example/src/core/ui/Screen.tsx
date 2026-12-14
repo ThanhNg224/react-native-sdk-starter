@@ -1,22 +1,60 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { spacing, useTheme } from '../theme';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { layout, spacing, useTheme } from '../theme';
 
-/** Content at the top, primary action (`footer`) pinned to the lower half. */
-export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+/** A scrollable, width-limited page. The footer remains reachable with large text. */
+export function Screen({
+  children,
+  footer,
+  keyboardAware = false,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  keyboardAware?: boolean;
+}) {
   const theme = useTheme();
+  const { width } = useWindowDimensions();
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.background }}
-      contentContainerStyle={styles.screen}
-      contentInsetAdjustmentBehavior="automatic">
-      <View style={styles.content}>{children}</View>
-      {footer}
-    </ScrollView>
+    <KeyboardAvoidingView
+      style={styles.root}
+      enabled={keyboardAware && Platform.OS === 'ios'}
+      behavior="padding">
+      <ScrollView
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
+        contentInsetAdjustmentBehavior="automatic">
+        <View
+          style={[
+            styles.screen,
+            { paddingHorizontal: width >= layout.wideBreakpoint ? spacing.md : spacing.sm },
+          ]}>
+          <View style={styles.content}>{children}</View>
+          {footer}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flexGrow: 1, justifyContent: 'space-between', padding: spacing.sm, gap: spacing.md },
+  root: { flex: 1 },
+  scroll: { flexGrow: 1 },
+  screen: {
+    flexGrow: 1,
+    width: '100%',
+    alignSelf: 'center',
+    maxWidth: layout.contentMaxWidth,
+    justifyContent: 'space-between',
+    paddingVertical: spacing.sm,
+    gap: spacing.md,
+  },
   content: { gap: spacing.sm },
 });

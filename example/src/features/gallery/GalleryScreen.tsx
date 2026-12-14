@@ -1,7 +1,14 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { ThemeSchemeContext, type ThemeScheme } from '../../core/theme';
 import {
+  resolveTheme,
+  ThemeSchemeContext,
+  useThemeScheme,
+  type ThemeScheme,
+} from '../../core/theme';
+import {
+  AsyncContent,
   Body,
   Button,
   Card,
@@ -23,17 +30,27 @@ import {
  */
 export function GalleryScreen() {
   const { scheme } = useLocalSearchParams<{ scheme?: string }>();
-  const [dark, setDark] = useState(scheme === 'dark');
+  const system = useThemeScheme();
+  const [selectedScheme, setSelectedScheme] = useState<ThemeScheme>();
+  const override = selectedScheme ?? (scheme === 'dark' || scheme === 'light' ? scheme : system);
+  const theme = resolveTheme(override);
   const [switched, setSwitched] = useState(true);
   const [text, setText] = useState('https://api.example.test');
-  const override: ThemeScheme = dark ? 'dark' : 'light';
 
   return (
     <ThemeSchemeContext.Provider value={override}>
-      <Screen>
+      <Stack.Screen
+        options={{ headerStyle: { backgroundColor: theme.surface }, headerTintColor: theme.text }}
+      />
+      <StatusBar style={override === 'dark' ? 'light' : 'dark'} />
+      <Screen keyboardAware>
         <Title>Gallery</Title>
         <Card>
-          <SwitchRow label="Dark" value={dark} onValueChange={setDark} />
+          <SwitchRow
+            label="Dark preview"
+            value={override === 'dark'}
+            onValueChange={(dark) => setSelectedScheme(dark ? 'dark' : 'light')}
+          />
         </Card>
 
         <SectionHeader>Text</SectionHeader>
@@ -60,6 +77,13 @@ export function GalleryScreen() {
           <ErrorState message="The service is having problems." requestId="req-123" />
           <ErrorState message="The device could not provide this information." />
           <EmptyState title="Nothing here" message="There is no data to show yet." />
+        </Card>
+
+        <SectionHeader>Refresh with a previous result</SectionHeader>
+        <Card>
+          <AsyncContent refreshing loadingLabel="Loading..." refreshingLabel="Checking again...">
+            <ListRow label="Last reported" value="Healthy" />
+          </AsyncContent>
         </Card>
 
         <SectionHeader>Inputs</SectionHeader>

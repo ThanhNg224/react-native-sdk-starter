@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { minTouchTarget, radius, spacing, typography, useTheme } from '../theme';
 
@@ -11,11 +12,15 @@ interface Props {
 
 export function TextField({ label, value, onChangeText, error }: Props) {
   const theme = useTheme();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={[styles.label, { color: theme.textMuted }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={error}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"
@@ -27,7 +32,8 @@ export function TextField({ label, value, onChangeText, error }: Props) {
           {
             color: theme.text,
             backgroundColor: theme.surfaceTonal,
-            borderColor: error === undefined ? theme.outline : theme.danger,
+            borderColor:
+              error !== undefined ? theme.danger : focused ? theme.primary : theme.outline,
           },
         ]}
       />
@@ -41,7 +47,7 @@ export function TextField({ label, value, onChangeText, error }: Props) {
 }
 
 const styles = StyleSheet.create({
-  field: { gap: 4 },
+  field: { gap: spacing.xxs },
   label: typography.label,
   input: {
     ...typography.body,
