@@ -49,8 +49,13 @@ To start a new SDK, follow [Using this template](#using-this-template).
    native module) by following
    [Adding an HTTP capability](docs/ARCHITECTURE.md#adding-an-http-capability)
    and [Adding a native capability](docs/ARCHITECTURE.md#adding-a-native-capability).
-4. Point the example host at your backend in `example/src/core/config.ts`, and
-   reset `CHANGELOG.md` and the version for your first release.
+4. Keep the offline demo as-is, or explicitly opt into a backend: set the host URL
+   in `example/src/core/config.ts` and remove the injected demo transport in
+   `example/src/app-providers/SdkClientProvider.tsx` to use the SDK's default fetch
+   transport. Also remove the demo-only `networkMode: 'always'` setting from the
+   health query so it observes network availability. Remove the demo-only switch and use a host-supplied test credential
+   (never commit secrets). Changing the demo URL alone does not send requests.
+   Reset `CHANGELOG.md` and the version for your first release.
 
 <!-- template:end -->
 

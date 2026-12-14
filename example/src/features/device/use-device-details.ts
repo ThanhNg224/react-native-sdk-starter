@@ -7,6 +7,7 @@ export function useDeviceDetails() {
   const client = useSdkClient();
   return useQuery<DeviceDetails, AppFailureError>({
     queryKey: ['device'],
-    queryFn: () => readDeviceDetails(client),
+    networkMode: 'always',
+    queryFn: ({ signal }) => readDeviceDetails(client, signal),
   });
 }

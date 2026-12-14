@@ -55,6 +55,8 @@ describe('DeviceScreen', () => {
       nativeBridge: new FakeSdkNativeBridge().failUnavailable(),
     });
     expect(await screen.findByText(/development build/)).toBeTruthy();
+    expect(screen.getByText('Request ID')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Read again|Try again/ })).toBeNull();
   });
 
   it('uses the real native module by default, which is unavailable under Jest', async () => {
